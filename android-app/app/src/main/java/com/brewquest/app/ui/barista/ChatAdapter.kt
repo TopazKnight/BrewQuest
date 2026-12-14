@@ -2,10 +2,12 @@ package com.brewquest.app.ui.barista
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.brewquest.app.R
 import com.brewquest.app.data.model.Cafe
 import com.brewquest.app.data.model.ChatMessage
 import com.brewquest.app.databinding.ItemChatAiBinding
@@ -67,8 +69,18 @@ class ChatAdapter(
             val matchedCafes = msg.matchedCafeIds.mapNotNull(resolveCafe)
             binding.chipGroupMatchedCafes.isVisible = matchedCafes.isNotEmpty()
             matchedCafes.forEach { cafe ->
-                val chip = Chip(binding.root.context).apply {
-                    text = cafe.name
+                val ctx = binding.root.context
+                val chip = Chip(ctx).apply {
+                    text = "${cafe.name} • ${cafe.city}"
+                    setChipIconResource(
+                        if (cafe.matchaSpecialty) R.drawable.ic_matcha_cup else R.drawable.ic_coffee_cup
+                    )
+                    isChipIconVisible = true
+                    chipBackgroundColor = ContextCompat.getColorStateList(ctx, R.color.bq_surface)
+                    chipStrokeColor = ContextCompat.getColorStateList(ctx, R.color.bq_outline)
+                    chipStrokeWidth = ctx.resources.getDimension(R.dimen.bq_stroke_hairline)
+                    setTextColor(ContextCompat.getColor(ctx, R.color.bq_text_primary))
+                    ensureAccessibleTouchTarget(ctx.resources.getDimensionPixelSize(R.dimen.bq_touch_min))
                     setOnClickListener { onCafeSelected(cafe) }
                 }
                 binding.chipGroupMatchedCafes.addView(chip)

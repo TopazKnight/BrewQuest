@@ -86,8 +86,10 @@ class PassportFragment : Fragment() {
         }
 
         viewModel.summary.observe(viewLifecycleOwner) { summary ->
-            binding.tvPassportProgress.text = "${summary.unlockedCount} / ${summary.totalCount} Stamps Unlocked"
-            binding.tvPassportStreak.text = "Current Check-In Streak: ${summary.streakDays} day(s)"
+            binding.tvPassportProgress.text = "${summary.unlockedCount} / ${summary.totalCount} collected"
+            binding.tvPassportStreak.text = "${summary.streakDays}-day check-in streak"
+            binding.progressPassport.max = summary.totalCount.coerceAtLeast(1)
+            binding.progressPassport.progress = summary.unlockedCount
             binding.tvTasteSummary.text =
                 "Taste: ${summary.tasteProfile.preferredDrinks.joinToString(", ")} • " +
                     "${summary.tasteProfile.vibePreference} • " +

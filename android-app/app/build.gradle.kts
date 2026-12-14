@@ -7,10 +7,10 @@ plugins {
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties()
-val hasKeystore = keystorePropertiesFile.exists()
-if (hasKeystore) {
-    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
 }
 
 val configuredApiBaseUrl = (project.findProperty("BREWQUEST_API_BASE_URL") as String?)
@@ -39,24 +39,22 @@ android {
         )
     }
 
-    if (hasKeystore) {
-        val storeFilePath = keystoreProperties.getProperty("storeFile")
-        val storePasswordProp = keystoreProperties.getProperty("storePassword")
-        val keyAliasProp = keystoreProperties.getProperty("keyAlias")
-        val keyPasswordProp = keystoreProperties.getProperty("keyPassword")
+    signingConfigs {
+        create("release") {
+            val storeFilePath = keystoreProperties.getProperty("storeFile")
+            val storePasswordProp = keystoreProperties.getProperty("storePassword")
+            val keyAliasProp = keystoreProperties.getProperty("keyAlias")
+            val keyPasswordProp = keystoreProperties.getProperty("keyPassword")
 
-        if (!storeFilePath.isNullOrBlank() &&
-            !storePasswordProp.isNullOrBlank() &&
-            !keyAliasProp.isNullOrBlank() &&
-            !keyPasswordProp.isNullOrBlank()
-        ) {
-            signingConfigs {
-                create("release") {
-                    storeFile = rootProject.file(storeFilePath)
-                    storePassword = storePasswordProp
-                    keyAlias = keyAliasProp
-                    keyPassword = keyPasswordProp
-                }
+            if (!storeFilePath.isNullOrBlank() &&
+                !storePasswordProp.isNullOrBlank() &&
+                !keyAliasProp.isNullOrBlank() &&
+                !keyPasswordProp.isNullOrBlank()
+            ) {
+                storeFile = file(storeFilePath)
+                storePassword = storePasswordProp
+                keyAlias = keyAliasProp
+                keyPassword = keyPasswordProp
             }
         }
     }
@@ -69,8 +67,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfigs.findByName("release")?.let { releaseSigning ->
-                signingConfig = releaseSigning
+            signingConfigs.findByName("release")?.takeIf { it.storeFile != null }?.let {
+                signingConfig = it
             }
         }
         debug {

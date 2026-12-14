@@ -8,22 +8,23 @@
     <string name="nav_passport">Passport</string>
 
     <!-- Taste Quiz -->
-    <string name="quiz_title">Your BrewQuest Taste Profile</string>
-    <string name="quiz_subtitle">Personalize cafe &amp; matcha recommendations in seconds.</string>
-    <string name="quiz_drinks_label">Favorite Drinks (pick 1 or more)</string>
-    <string name="quiz_vibe_label">Preferred Cafe Vibe</string>
-    <string name="quiz_sweetness_label">Sweetness Preference</string>
-    <string name="quiz_budget_label">Max Drink Budget (IDR)</string>
+    <string name="quiz_title">Taste Profile</string>
+    <string name="quiz_subtitle">Personalize cafe and matcha recommendations.</string>
+    <string name="quiz_drinks_label">Favorite drinks (pick 1 or more)</string>
+    <string name="quiz_vibe_label">Preferred cafe vibe</string>
+    <string name="quiz_sweetness_label">Sweetness preference</string>
+    <string name="quiz_budget_label">Max drink budget (IDR)</string>
     <string name="quiz_budget_hint">e.g. 55000</string>
     <string name="quiz_save_button">Save Taste Profile</string>
     <string name="quiz_error_drinks">Select at least one drink preference.</string>
     <string name="quiz_error_budget">Enter a valid budget between Rp 15,000 and Rp 250,000.</string>
 
     <!-- Explore -->
-    <string name="explore_title">Nearby Cafes &amp; Matcha</string>
-    <string name="explore_location_banner">Location access is off. You can still browse all 12 cafes, use AI Barista, and check in with GPS later.</string>
-    <string name="explore_grant_location">Enable Location</string>
-    <string name="explore_empty">No cafes match this vibe filter yet.</string>
+    <string name="explore_title">Explore</string>
+    <string name="explore_location_banner">Location access is off. You can still browse all cafes, use AI Barista, and check in with GPS later.</string>
+    <string name="explore_grant_location">Enable</string>
+    <string name="explore_empty">No cafes match this filter. Try clearing a filter.</string>
+    <string name="explore_stamped_tag">Visited</string>
     <string name="filter_all">All</string>
     <string name="filter_matcha">Matcha</string>
     <string name="filter_coffee">Coffee</string>
@@ -32,33 +33,33 @@
     <string name="filter_budget">Budget</string>
 
     <!-- Cafe Detail -->
-    <string name="detail_signature_label">Signature Pairing</string>
-    <string name="detail_wfc_label">WFC Rating</string>
-    <string name="detail_price_label">Price Tier</string>
-    <string name="detail_open_maps">Open in Maps</string>
+    <string name="detail_signature_label">Signature pairing</string>
+    <string name="detail_wfc_label">Wi-Fi / WFC</string>
+    <string name="detail_price_label">Price tier</string>
+    <string name="detail_open_maps">Maps</string>
     <string name="detail_check_in">Check In (200m)</string>
     <string name="detail_update_note">Update Tasting Note</string>
     <string name="detail_share">Share</string>
-    <string name="detail_stamp_unlocked">Passport Stamp Unlocked</string>
-    <string name="detail_stamp_locked">Visit within 200m to unlock stamp</string>
-    <string name="detail_distance_unknown">Distance unavailable (enable location)</string>
-    <string name="detail_checkin_dialog_title">Check-In Tasting Note</string>
-    <string name="detail_checkin_note_hint">How was the matcha, espresso, or WFC vibe?</string>
-    <string name="detail_checkin_save">Unlock Stamp</string>
+    <string name="detail_stamp_unlocked">Stamp collected</string>
+    <string name="detail_stamp_locked">Visit within 200m to collect stamp</string>
+    <string name="detail_distance_unknown">Distance unavailable</string>
+    <string name="detail_checkin_dialog_title">Check-in tasting note</string>
+    <string name="detail_checkin_note_hint">How was the drink or WFC setup?</string>
+    <string name="detail_checkin_save">Collect Stamp</string>
     <string name="detail_checkin_cancel">Cancel</string>
-    <string name="detail_checkin_too_far">Move within 200m of this cafe to unlock its stamp.</string>
+    <string name="detail_checkin_too_far">Move within 200m of this cafe to collect its stamp.</string>
     <string name="detail_checkin_no_location">Location unavailable. Enable foreground location to verify 200m check-in.</string>
     <string name="detail_maps_unavailable">No maps app found to open this location.</string>
 
     <!-- AI Barista -->
-    <string name="barista_title">AI Barista Assistant</string>
-    <string name="barista_welcome">Tell me your mood, city, or WFC needs and I will pair a drink and cafe from your BrewQuest guide.</string>
-    <string name="barista_prompt_hint">Ask for matcha, quiet WFC spots, or pairings (max 400 chars)</string>
+    <string name="barista_title">AI Barista</string>
+    <string name="barista_welcome">Ask for a matcha or coffee spot, WFC recommendation, or drink pairing.</string>
+    <string name="barista_prompt_hint">Ask AI Barista...</string>
     <string name="barista_send">Send</string>
     <string name="barista_ai_label">AI-generated suggestion</string>
-    <string name="barista_offline_badge">Offline fallback</string>
+    <string name="barista_offline_badge">Offline guide</string>
     <string name="barista_report_cd">Report AI suggestion</string>
-    <string name="barista_report_dialog_title">Report AI Suggestion</string>
+    <string name="barista_report_dialog_title">Report AI suggestion</string>
     <string name="barista_report_sent">Thanks — anonymized report submitted.</string>
     <string name="barista_report_saved_offline">Report recorded locally (offline).</string>
     <string name="barista_prompt_empty">Enter a question for the AI Barista.</string>
@@ -68,17 +69,18 @@
     <string name="barista_quick_3">Refreshing non-bitter drink</string>
 
     <!-- Passport -->
-    <string name="passport_title">BrewQuest Passport</string>
-    <string name="passport_edit_taste">Edit Taste Profile</string>
-    <string name="passport_share_milestone">Share Milestone</string>
+    <string name="passport_title">Passport</string>
+    <string name="passport_stamps_heading">Cafe stamps</string>
+    <string name="passport_edit_taste">Edit Taste</string>
+    <string name="passport_share_milestone">Share</string>
     <string name="passport_export_log">Export Visit Log (.txt)</string>
     <string name="passport_demo_title">Developer Demo Mode (Debug Only)</string>
     <string name="passport_demo_desc">Allows 200m check-in testing indoors without GPS. Automatically disabled in release builds.</string>
     <string name="passport_about_title">About &amp; Privacy</string>
     <string name="passport_ai_disclosure">AI Barista sends your prompt and anonymized taste preferences to our proxy &amp; Gemini API ephemerally. Foreground GPS stays on-device and is never uploaded.</string>
-    <string name="passport_privacy_policy">View Privacy Policy</string>
+    <string name="passport_privacy_policy">Privacy Policy</string>
     <string name="passport_clear_data">Clear Local Data</string>
-    <string name="passport_clear_confirm_title">Clear All Local Data?</string>
+    <string name="passport_clear_confirm_title">Clear all local data?</string>
     <string name="passport_clear_confirm_msg">This removes your unlocked passport stamps, tasting notes, streak, and taste profile from this device.</string>
     <string name="passport_clear_confirm_btn">Clear Data</string>
     <string name="passport_cleared">All local BrewQuest data cleared.</string>

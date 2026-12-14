@@ -9,16 +9,17 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="48dp"
+        android:layout_marginStart="52dp"
         app:cardBackgroundColor="?attr/colorPrimary"
-        app:cardCornerRadius="16dp"
+        app:cardCornerRadius="@dimen/bq_radius_card"
+        app:cardElevation="0dp"
         app:strokeWidth="0dp">
 
         <TextView
             android:id="@+id/tvUserMessage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="16dp"
             android:paddingVertical="10dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnPrimary" />

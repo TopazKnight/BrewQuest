@@ -11,7 +11,8 @@ import kotlinx.coroutines.launch
 
 data class CafeListItem(
     val cafe: Cafe,
-    val distanceMeters: Double?
+    val distanceMeters: Double?,
+    val isStamped: Boolean = false
 )
 
 class ExploreViewModel(app: BrewQuestApp) : ViewModel() {
@@ -63,12 +64,17 @@ class ExploreViewModel(app: BrewQuestApp) : ViewModel() {
             }
         }
 
+        val stampedIds = repository.loadStamps().map { it.cafeId }.toSet()
         val coords = lastLatLon
         val mapped = filtered.map { cafe ->
             val distance = coords?.let { (lat, lon) ->
                 DistanceCalculator.haversineMeters(lat, lon, cafe.latitude, cafe.longitude)
             }
-            CafeListItem(cafe = cafe, distanceMeters = distance)
+            CafeListItem(
+                cafe = cafe,
+                distanceMeters = distance,
+                isStamped = cafe.id in stampedIds
+            )
         }
 
         _items.value = if (coords != null) {

@@ -3,25 +3,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?android:colorBackground"
     android:orientation="vertical">
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardLocationBanner"
+        style="@style/Widget.BrewQuest.Card.Outlined"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginHorizontal="@dimen/bq_space_lg"
+        android:layout_marginTop="@dimen/bq_space_md"
         android:visibility="gone"
-        app:cardBackgroundColor="@color/bq_warning_bg"
-        app:cardCornerRadius="12dp"
-        app:strokeWidth="0dp">
+        app:cardBackgroundColor="@color/bq_warning_bg">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:padding="@dimen/bq_space_md">
 
             <TextView
                 android:layout_width="0dp"
@@ -36,21 +36,25 @@
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/explore_grant_location" />
+                android:minHeight="@dimen/bq_touch_min"
+                android:text="@string/explore_grant_location"
+                android:textColor="@color/bq_warning_text" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/bq_space_lg"
+        android:paddingVertical="@dimen/bq_space_sm"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupFilters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            app:chipSpacingHorizontal="8dp"
             app:selectionRequired="true"
             app:singleLine="true"
             app:singleSelection="true">
@@ -61,6 +65,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:checked="true"
+                android:minHeight="@dimen/bq_touch_min"
                 android:text="@string/filter_all" />
 
             <com.google.android.material.chip.Chip
@@ -68,6 +73,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/bq_touch_min"
                 android:text="@string/filter_matcha" />
 
             <com.google.android.material.chip.Chip
@@ -75,6 +81,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/bq_touch_min"
                 android:text="@string/filter_coffee" />
 
             <com.google.android.material.chip.Chip
@@ -82,6 +89,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/bq_touch_min"
                 android:text="@string/filter_quiet_wfc" />
 
             <com.google.android.material.chip.Chip
@@ -89,6 +97,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/bq_touch_min"
                 android:text="@string/filter_garden" />
 
             <com.google.android.material.chip.Chip
@@ -96,6 +105,7 @@
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="@dimen/bq_touch_min"
                 android:text="@string/filter_budget" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
@@ -106,17 +116,21 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
-        android:paddingBottom="16dp" />
+        android:paddingHorizontal="@dimen/bq_space_lg"
+        android:paddingTop="4dp"
+        android:paddingBottom="@dimen/bq_space_lg" />
 
     <TextView
         android:id="@+id/tvEmptyExplore"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:drawablePadding="12dp"
         android:gravity="center"
         android:padding="32dp"
         android:text="@string/explore_empty"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:visibility="gone" />
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone"
+        app:drawableTopCompat="@drawable/ic_empty_cup" />
 
 </LinearLayout>

@@ -15,7 +15,9 @@ import com.brewquest.app.databinding.ActivityCafeDetailBinding
 import com.brewquest.app.databinding.DialogCheckinNoteBinding
 import com.brewquest.app.location.DistanceCalculator
 import com.brewquest.app.ui.common.AppViewModelFactory
+import com.brewquest.app.ui.common.CafeImageMapper
 import com.brewquest.app.ui.common.EdgeToEdgeHelper
+import com.brewquest.app.ui.common.PriceTierFormatter
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -59,17 +61,15 @@ class CafeDetailActivity : AppCompatActivity() {
     }
 
     private fun bindCafeStaticDetails() {
+        binding.ivCafeHero.setImageResource(CafeImageMapper.drawableFor(cafe.id))
         binding.tvCafeName.text = cafe.name
         binding.tvCafeCity.text = cafe.city
         binding.tvAddress.text = cafe.address
         binding.tvSignaturePairing.text = cafe.signaturePairing
         binding.tvWfcRating.text = "${getString(R.string.detail_wfc_label)}: ${cafe.wfcRating}/5"
-        val priceLabel = "Rp".repeat(cafe.priceTier.coerceIn(1, 3))
+        val priceLabel = PriceTierFormatter.format(cafe.priceTier)
         binding.tvPriceTier.text = "${getString(R.string.detail_price_label)}: $priceLabel"
         binding.tvDescription.text = cafe.description
-        binding.ivCafeIcon.setImageResource(
-            if (cafe.matchaSpecialty) R.drawable.ic_matcha_cup else R.drawable.ic_coffee_cup
-        )
 
         binding.chipGroupTags.removeAllViews()
         cafe.vibeTags.forEach { tag ->

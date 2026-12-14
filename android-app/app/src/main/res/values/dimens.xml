@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="bq_radius_card">16dp</dimen>
+    <dimen name="bq_stroke_hairline">1dp</dimen>
+    <dimen name="bq_touch_min">48dp</dimen>
+
+    <dimen name="bq_space_xs">4dp</dimen>
+    <dimen name="bq_space_sm">8dp</dimen>
+    <dimen name="bq_space_md">12dp</dimen>
+    <dimen name="bq_space_lg">16dp</dimen>
+    <dimen name="bq_space_xl">20dp</dimen>
+</resources>

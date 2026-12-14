@@ -5,16 +5,23 @@
         <item name="colorOnPrimary">@color/bq_matcha_on_primary</item>
         <item name="colorPrimaryContainer">@color/bq_matcha_container</item>
         <item name="colorOnPrimaryContainer">@color/bq_matcha_on_container</item>
-        <item name="colorSecondary">@color/bq_hojicha_secondary</item>
-        <item name="colorOnSecondary">@color/bq_hojicha_on_secondary</item>
-        <item name="colorSecondaryContainer">@color/bq_hojicha_container</item>
-        <item name="colorOnSecondaryContainer">@color/bq_hojicha_on_container</item>
-        <item name="android:colorBackground">@color/bq_cream_background</item>
+
+        <item name="colorSecondary">@color/bq_matcha_primary</item>
+        <item name="colorOnSecondary">@color/bq_matcha_on_primary</item>
+        <item name="colorSecondaryContainer">@color/bq_matcha_container</item>
+        <item name="colorOnSecondaryContainer">@color/bq_matcha_on_container</item>
+
+        <item name="android:colorBackground">@color/bq_background</item>
         <item name="colorSurface">@color/bq_surface</item>
-        <item name="colorOnSurface">@color/bq_espresso_on_surface</item>
+        <item name="colorOnSurface">@color/bq_text_primary</item>
         <item name="colorSurfaceVariant">@color/bq_surface_variant</item>
-        <item name="colorOnSurfaceVariant">@color/bq_muted_text</item>
+        <item name="colorOnSurfaceVariant">@color/bq_text_secondary</item>
         <item name="colorOutline">@color/bq_outline</item>
+        <item name="colorOutlineVariant">@color/bq_outline</item>
         <item name="colorError">@color/bq_error</item>
+
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
     </style>
 </resources>
