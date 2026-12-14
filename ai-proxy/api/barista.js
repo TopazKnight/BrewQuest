@@ -60,7 +60,7 @@ export function createBaristaHandler({
         tasteProfile: parsed.value.tasteProfile,
         cafeCatalog: parsed.value.cafeCatalog,
         apiKey,
-        model: env.GEMINI_MODEL || "gemini-2.5-flash"
+        model: env.GEMINI_MODEL || "gemini-3.5-flash-lite"
       });
 
       const allowedIds = new Set(parsed.value.cafeCatalog.map((c) => c.id));
