@@ -1,0 +1,29 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+keystore.properties
+*.jks
+*.keystore
+
+# Android / Gradle
+local.properties
+.gradle/
+build/
+**/build/
+.idea/
+*.iml
+captures/
+.cxx/
+*.apk
+*.aab
+*.ap_
+
+# Node / Vercel
+node_modules/
+.vercel/
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

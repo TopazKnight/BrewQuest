@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrewQuest Privacy Policy</title>
+  <style>
+    :root {
+      --matcha: #4F6F52;
+      --cream: #F8F5EE;
+      --espresso: #2C221E;
+      --card: #FFFFFF;
+      --muted: #625853;
+      --border: #E2DDD2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--cream);
+      color: var(--espresso);
+      line-height: 1.65;
+    }
+    header {
+      background-color: var(--matcha);
+      color: #FFFFFF;
+      padding: 2.5rem 1.25rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 0.4rem;
+      font-size: 1.9rem;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+    main {
+      max-width: 780px;
+      margin: 1.75rem auto 3rem;
+      padding: 0 1.25rem;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+    h2 {
+      margin-top: 0;
+      color: var(--matcha);
+      font-size: 1.15rem;
+    }
+    ul {
+      padding-left: 1.25rem;
+      margin-bottom: 0;
+    }
+    li { margin-bottom: 0.45rem; }
+    .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BrewQuest Privacy Policy</h1>
+    <p>Effective Date: December 14, 2026</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Overview</h2>
+      <p>
+        BrewQuest is a cafe and matcha passport app designed with privacy-first, on-device defaults.
+        You do not need to create an account or provide your name, email address, or phone number to use BrewQuest.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Foreground Location Data</h2>
+      <ul>
+        <li><strong>Permissions requested:</strong> <code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code> only while the app is open in the foreground.</li>
+        <li><strong>No background tracking:</strong> BrewQuest never requests or accesses background location.</li>
+        <li><strong>On-device only:</strong> Your GPS coordinates are used strictly on your device to calculate Haversine distance to nearby cafes and verify 200-meter passport stamp check-ins. Coordinates are not transmitted to BrewQuest servers.</li>
+        <li><strong>Optional access:</strong> If you deny location permission, you can still browse all cafes, use the AI Barista, and view your passport.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Local On-Device Storage</h2>
+      <ul>
+        <li><strong>Preferences:</strong> Your taste quiz answers, streak count, and onboarding state are stored locally in Android <code>SharedPreferences</code>.</li>
+        <li><strong>Passport Stamps &amp; Logs:</strong> Unlocked cafe stamps and exported <code>.txt</code> visit logs are stored inside your app's private <code>filesDir</code> storage.</li>
+        <li><strong>User Control:</strong> You can delete all locally stored preferences, stamps, and visit logs at any time using the <strong>Clear Local Data</strong> button in the Passport &rarr; About &amp; Privacy section.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. AI Barista &amp; Third-Party LLM Processing</h2>
+      <ul>
+        <li><strong>Ephemeral processing:</strong> When you send a prompt to the AI Barista, your prompt text and anonymized taste preferences (e.g., preferred drink type, sweetness level, budget tier) are sent to BrewQuest's serverless proxy and forwarded to a third-party LLM API (Google Gemini API) solely to generate a recommendation.</li>
+        <li><strong>No account identifiers:</strong> BrewQuest does not attach user IDs, device IDs, or GPS coordinates to AI Barista requests, and does not persist chat transcripts on its proxy server.</li>
+        <li><strong>AI Moderation &amp; Flagging:</strong> If you tap the Report/Flag button on an AI suggestion, BrewQuest sends only an anonymized payload (<code>messageId</code>, selected <code>reason</code>, and <code>timestamp</code>) to help monitor output quality and safety.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Children's Privacy</h2>
+      <p>
+        BrewQuest is not directed to children under 13 and does not knowingly collect personal information from children.
+      </p>
+    </section>
+
+    <section>
+      <h2>6. Contact</h2>
+      <p class="meta">
+        For privacy questions or data inquiries, contact the BrewQuest maintainer via the project repository support channel.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 BrewQuest. Built for transparent, privacy-respecting cafe exploration.
+  </footer>
+</body>
+</html>

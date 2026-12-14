@@ -1,0 +1,14 @@
+{
+  "name": "brewquest-ai-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vercel-ready serverless AI Barista & Report proxy for BrewQuest",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/guardrails.test.mjs",
+    "check": "node --check api/barista.js && node --check api/report.js && node --check lib/guardrails.js && node --check lib/gemini.js"
+  }
+}

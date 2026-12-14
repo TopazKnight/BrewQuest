@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bq_matcha_primary">#4F6F52</color>
+    <color name="bq_matcha_on_primary">#FFFFFF</color>
+    <color name="bq_matcha_container">#D7E8D4</color>
+    <color name="bq_matcha_on_container">#102013</color>
+
+    <color name="bq_hojicha_secondary">#A67B5B</color>
+    <color name="bq_hojicha_on_secondary">#FFFFFF</color>
+    <color name="bq_hojicha_container">#F6DFCA</color>
+    <color name="bq_hojicha_on_container">#321C09</color>
+
+    <color name="bq_cream_background">#F8F5EE</color>
+    <color name="bq_surface">#FFFFFF</color>
+    <color name="bq_surface_variant">#ECE6DA</color>
+    <color name="bq_espresso_on_surface">#2C221E</color>
+    <color name="bq_muted_text">#655952</color>
+    <color name="bq_outline">#D5CCC0</color>
+
+    <color name="bq_error">#B3261E</color>
+    <color name="bq_warning_bg">#FFF4DE</color>
+    <color name="bq_warning_text">#5C3D00</color>
+</resources>
