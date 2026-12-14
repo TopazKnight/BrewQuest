@@ -31,7 +31,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "API_BASE_URL", "\"$configuredApiBaseUrl\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://brewquest-ai-proxy.vercel.app/\"")
         buildConfigField(
             "String",
             "PRIVACY_POLICY_URL",
