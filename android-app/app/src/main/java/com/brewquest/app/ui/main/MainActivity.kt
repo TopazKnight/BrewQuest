@@ -13,6 +13,8 @@ import com.brewquest.app.ui.common.EdgeToEdgeHelper
 import com.brewquest.app.ui.explore.ExploreFragment
 import com.brewquest.app.ui.passport.PassportFragment
 import com.brewquest.app.ui.quiz.TasteQuizActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -21,8 +23,26 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (com.google.firebase.auth.FirebaseAuth.getInstance().currentUser == null) {
+            startActivity(Intent(this, com.brewquest.app.ui.login.LoginActivity::class.java))
+            finish()
+            return
+        }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.toolbar.menu.add("Logout").apply {
+            setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
+            setOnMenuItemClickListener {
+                com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
+                lifecycleScope.launch {
+                    androidx.credentials.CredentialManager.create(this@MainActivity)
+                        .clearCredentialState(androidx.credentials.ClearCredentialStateRequest())
+                    startActivity(Intent(this@MainActivity, com.brewquest.app.ui.login.LoginActivity::class.java))
+                    finish()
+                }
+                true
+            }
+        }
 
         EdgeToEdgeHelper.applySystemBarInsets(binding.appBar, applyTop = true, applyHorizontal = true)
         EdgeToEdgeHelper.applySystemBarInsets(binding.bottomNav, applyBottom = true, applyHorizontal = true)

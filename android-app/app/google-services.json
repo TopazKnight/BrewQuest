@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "792093303638",
+    "project_id": "brewquest-791f7",
+    "storage_bucket": "brewquest-791f7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:792093303638:android:161aff41dcd00c65f9acf7",
+        "android_client_info": {
+          "package_name": "com.brewquest.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "792093303638-rr1nn6tpi2f8r419o0pe0mlp8gj8hetg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.brewquest.app",
+            "certificate_hash": "52f7455d504bc38af17550dde62f362a76f806e9"
+          }
+        },
+        {
+          "client_id": "792093303638-g03g98s8qsq71r1pnrsh1866gh7f157o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2fAMc-uC-ELZIfXd5TvX9SJrQyffsr3c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "792093303638-g03g98s8qsq71r1pnrsh1866gh7f157o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

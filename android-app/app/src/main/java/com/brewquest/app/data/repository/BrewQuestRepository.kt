@@ -101,6 +101,7 @@ class BrewQuestRepository(
             val remote = baristaApiService.askBarista(request)
             BaristaQueryResult(response = remote, isOfflineFallback = false)
         }.getOrElse {
+            android.util.Log.e("Barista", "Gagal panggil server: $it")
             val fallback = offlineRecommender.recommend(prompt, profile, cafes)
             BaristaQueryResult(response = fallback, isOfflineFallback = true)
         }
