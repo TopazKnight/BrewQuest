@@ -53,7 +53,6 @@
 
     <!-- AI Barista -->
     <string name="barista_title">AI Barista</string>
-    <string name="barista_welcome">Ask for a matcha or coffee spot, WFC recommendation, or drink pairing.</string>
     <string name="barista_prompt_hint">Ask AI Barista...</string>
     <string name="barista_send">Send</string>
     <string name="barista_ai_label">AI-generated suggestion</string>

@@ -13,13 +13,17 @@ class OfflineBaristaRecommender {
         cafes: List<Cafe>
     ): BaristaResponse {
         val q = prompt.lowercase(Locale.US)
-        val prefersMatcha = q.contains("matcha") || q.contains("hojicha") || q.contains("tea") ||
-            tasteProfile.preferredDrinks.any { it.contains("Matcha", ignoreCase = true) }
+        val asksCoffee = q.contains("coffee") || q.contains("espresso") || q.contains("kopi") ||
+            q.contains("pour-over") || q.contains("v60") || q.contains("americano")
+        val asksMatcha = q.contains("matcha") || q.contains("hojicha") || q.contains("tea") || q.contains("teh")
+        val prefersMatcha = asksMatcha ||
+            (!asksCoffee && tasteProfile.preferredDrinks.any { it.contains("Matcha", ignoreCase = true) })
 
         val ranked = cafes.sortedByDescending { cafe ->
             var score = cafe.wfcRating * 2.0
-            if (prefersMatcha && cafe.matchaSpecialty) score += 4.0
-            if ((q.contains("coffee") || q.contains("espresso") || q.contains("kopi")) && !cafe.matchaSpecialty) score += 3.0
+            if (asksCoffee && !cafe.matchaSpecialty) score += 6.0
+            if (asksCoffee && cafe.vibeTags.any { it.equals("Coffee", ignoreCase = true) }) score += 2.0
+            if (prefersMatcha && cafe.matchaSpecialty) score += if (asksMatcha) 6.0 else 4.0
             if (q.contains("quiet") || q.contains("wfc") || q.contains("work")) {
                 if (cafe.vibeTags.any { it.contains("WFC", ignoreCase = true) }) score += 4.0
             }

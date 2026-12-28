@@ -8,7 +8,10 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "node --test test/guardrails.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "check": "node --check api/barista.js && node --check api/report.js && node --check lib/guardrails.js && node --check lib/gemini.js"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
   }
 }

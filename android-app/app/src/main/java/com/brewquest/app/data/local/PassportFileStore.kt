@@ -1,11 +1,13 @@
 package com.brewquest.app.data.local
 
 import android.content.Context
+import androidx.core.util.AtomicFile
 import com.brewquest.app.data.model.PassportStamp
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -16,18 +18,22 @@ class PassportFileStore(private val filesDir: File) {
 
     private val gson: Gson = GsonBuilder().setPrettyPrinting().create()
     private val stampsFile: File get() = File(filesDir, STAMPS_FILENAME)
+    private val atomicStampsFile: AtomicFile get() = AtomicFile(stampsFile)
     private val visitLogFile: File get() = File(filesDir, VISIT_LOG_FILENAME)
 
+    @Synchronized
     fun loadStamps(): List<PassportStamp> {
-        if (!stampsFile.exists()) return emptyList()
+        val backupFile = File(filesDir, "$STAMPS_FILENAME.bak")
+        if (!stampsFile.exists() && !backupFile.exists()) return emptyList()
         return runCatching {
-            val raw = stampsFile.readText(Charsets.UTF_8)
+            val raw = atomicStampsFile.openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
             if (raw.isBlank()) return emptyList()
             val type = object : TypeToken<List<PassportStamp>>() {}.type
             gson.fromJson<List<PassportStamp>>(raw, type).orEmpty()
         }.getOrDefault(emptyList())
     }
 
+    @Synchronized
     fun saveStamp(stamp: PassportStamp): List<PassportStamp> {
         val current = loadStamps().toMutableList()
         val existingIndex = current.indexOfFirst { it.cafeId == stamp.cafeId }
@@ -37,12 +43,21 @@ class PassportFileStore(private val filesDir: File) {
             current.add(stamp)
         }
         filesDir.mkdirs()
-        stampsFile.writeText(gson.toJson(current), Charsets.UTF_8)
+        val atomicFile = atomicStampsFile
+        val fos = atomicFile.startWrite()
+        try {
+            fos.write(gson.toJson(current).toByteArray(Charsets.UTF_8))
+            atomicFile.finishWrite(fos)
+        } catch (e: IOException) {
+            atomicFile.failWrite(fos)
+            throw e
+        }
         return current
     }
 
     fun isUnlocked(cafeId: String): Boolean = loadStamps().any { it.cafeId == cafeId }
 
+    @Synchronized
     fun exportVisitLogTxt(stamps: List<PassportStamp> = loadStamps()): File {
         filesDir.mkdirs()
         val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
@@ -66,8 +81,9 @@ class PassportFileStore(private val filesDir: File) {
         return visitLogFile
     }
 
+    @Synchronized
     fun clearAll() {
-        if (stampsFile.exists()) stampsFile.delete()
+        atomicStampsFile.delete()
         if (visitLogFile.exists()) visitLogFile.delete()
     }
 

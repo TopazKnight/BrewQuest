@@ -16,8 +16,9 @@ val keystoreProperties = Properties().apply {
 
 val configuredApiBaseUrl = (project.findProperty("BREWQUEST_API_BASE_URL") as String?)
     ?.trim()
+    ?.takeIf { it.isNotEmpty() }
     ?.let { if (it.endsWith("/")) it else "$it/" }
-    ?: "https://brewquest-api.example.com/"
+    ?: "https://brewquest-ai-proxy.vercel.app/"
 
 android {
     namespace = "com.brewquest.app"
@@ -32,11 +33,11 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "API_BASE_URL", "\"https://brewquest-ai-proxy.vercel.app/\"")
+        buildConfigField("String", "API_BASE_URL", "\"$configuredApiBaseUrl\"")
         buildConfigField(
             "String",
             "PRIVACY_POLICY_URL",
-            "\"https://brewquest.github.io/brewquest/privacy-policy.html\""
+            "\"https://topazknight.github.io/BrewQuest/privacy-policy.html\""
         )
     }
 

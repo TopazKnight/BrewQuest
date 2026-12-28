@@ -1,7 +1,23 @@
 import crypto from "node:crypto";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 
 export const MAX_PROMPT_LENGTH = 400;
+export const MAX_BODY_BYTES = 16_384;
+export const MAX_TASTE_DRINKS = 10;
+export const MAX_TASTE_TEXT_LENGTH = 40;
 export const ALLOWED_REPORT_REASONS = Object.freeze(["Inaccurate", "Inappropriate", "Spam"]);
+
+const ALLOWED_TASTE_PROFILE_KEYS = new Set([
+  "preferredDrinks",
+  "sweetnessLevel",
+  "maxBudgetIdr",
+  "vibePreference"
+]);
+
+const FIREBASE_JWKS_URL = new URL(
+  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+);
+const defaultFirebaseJwks = createRemoteJWKSet(FIREBASE_JWKS_URL);
 
 const BLOCKED_PATTERNS = [
   /\b(kill yourself|self[- ]harm|suicide)\b/i,
@@ -11,17 +27,96 @@ const BLOCKED_PATTERNS = [
 ];
 
 export class SlidingWindowRateLimiter {
-  constructor({ maxRequests = 15, windowMs = 60_000, nowFn = () => Date.now() } = {}) {
+  constructor({
+    maxRequests = 15,
+    windowMs = 60_000,
+    nowFn = () => Date.now(),
+    upstashUrl = process.env.UPSTASH_REDIS_REST_URL,
+    upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN,
+    upstashTimeoutMs = 2_500,
+    fetchImpl = fetch,
+    keyPrefix = "bq:rl:"
+  } = {}) {
     this.maxRequests = maxRequests;
     this.windowMs = windowMs;
     this.nowFn = nowFn;
+    this.upstashUrl = typeof upstashUrl === "string" ? upstashUrl.trim().replace(/\/+$/, "") : "";
+    this.upstashToken = typeof upstashToken === "string" ? upstashToken.trim() : "";
+    this.upstashTimeoutMs = upstashTimeoutMs;
+    this.fetchImpl = fetchImpl;
+    this.keyPrefix = keyPrefix;
     this.hits = new Map();
   }
 
-  check(key) {
+  async check(key) {
+    const safeKey = typeof key === "string" && key.length > 0 ? key : "unknown";
+    if (this.upstashUrl && this.upstashToken) {
+      try {
+        return await this.checkUpstash(safeKey);
+      } catch (err) {
+        console.error("Upstash rate limit error, falling back to in-memory limiter:", err?.message || err);
+      }
+    }
+    return this.checkMemory(safeKey);
+  }
+
+  async checkUpstash(safeKey) {
     const now = this.nowFn();
     const cutoff = now - this.windowMs;
-    const safeKey = typeof key === "string" && key.length > 0 ? key : "unknown";
+    const redisKey = `${this.keyPrefix}${safeKey}`;
+    const member = `${now}-${crypto.randomUUID()}`;
+    const endpoint = `${this.upstashUrl}/pipeline`;
+    const headers = {
+      Authorization: `Bearer ${this.upstashToken}`,
+      "Content-Type": "application/json"
+    };
+
+    const res = await this.fetchImpl(endpoint, {
+      method: "POST",
+      signal: AbortSignal.timeout(this.upstashTimeoutMs),
+      headers,
+      body: JSON.stringify([
+        ["ZREMRANGEBYSCORE", redisKey, 0, cutoff],
+        ["ZADD", redisKey, now, member],
+        ["ZCARD", redisKey],
+        ["ZRANGE", redisKey, 0, 0, "WITHSCORES"],
+        ["PEXPIRE", redisKey, this.windowMs]
+      ])
+    });
+
+    if (!res.ok) {
+      throw new Error(`Upstash HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const count = Number(data?.[2]?.result ?? 0);
+    if (count > this.maxRequests) {
+      await this.fetchImpl(endpoint, {
+        method: "POST",
+        signal: AbortSignal.timeout(this.upstashTimeoutMs),
+        headers,
+        body: JSON.stringify([["ZREM", redisKey, member]])
+      }).catch(() => {});
+
+      const oldest = Number(data?.[3]?.result?.[1] ?? now);
+      const retryAfterMs = Math.max(1000, oldest + this.windowMs - now);
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSec: Math.ceil(retryAfterMs / 1000)
+      };
+    }
+
+    return {
+      allowed: true,
+      remaining: Math.max(0, this.maxRequests - count),
+      retryAfterSec: 0
+    };
+  }
+
+  checkMemory(safeKey) {
+    const now = this.nowFn();
+    const cutoff = now - this.windowMs;
 
     // Prune stale IP buckets opportunistically to keep memory bounded
     if (this.hits.size > 500) {
@@ -58,9 +153,9 @@ export class SlidingWindowRateLimiter {
 }
 
 export function extractClientIp(req) {
-  const forwarded = req?.headers?.["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.trim().length > 0) {
-    return forwarded.split(",")[0].trim();
+  const vercelForwarded = req?.headers?.["x-vercel-forwarded-for"];
+  if (typeof vercelForwarded === "string" && vercelForwarded.trim().length > 0) {
+    return vercelForwarded.split(",")[0].trim();
   }
   const realIp = req?.headers?.["x-real-ip"];
   if (typeof realIp === "string" && realIp.trim().length > 0) {
@@ -69,9 +164,95 @@ export function extractClientIp(req) {
   return req?.socket?.remoteAddress || "unknown";
 }
 
+function validateTasteProfile(rawProfile) {
+  if (rawProfile === undefined || rawProfile === null) {
+    return { ok: true, value: null };
+  }
+  if (typeof rawProfile !== "object" || Array.isArray(rawProfile)) {
+    return { ok: false, error: "Field 'tasteProfile' must be an object when provided." };
+  }
+
+  for (const key of Object.keys(rawProfile)) {
+    if (!ALLOWED_TASTE_PROFILE_KEYS.has(key)) {
+      return { ok: false, error: `Unknown field '${key}' in 'tasteProfile'.` };
+    }
+  }
+
+  const sanitized = {};
+
+  if (rawProfile.preferredDrinks !== undefined) {
+    if (!Array.isArray(rawProfile.preferredDrinks) || rawProfile.preferredDrinks.length > MAX_TASTE_DRINKS) {
+      return {
+        ok: false,
+        error: `Field 'tasteProfile.preferredDrinks' must be an array of at most ${MAX_TASTE_DRINKS} items.`
+      };
+    }
+    const drinks = [];
+    for (const item of rawProfile.preferredDrinks) {
+      if (typeof item !== "string") {
+        return { ok: false, error: "Each entry in 'tasteProfile.preferredDrinks' must be a string." };
+      }
+      const trimmed = item.trim();
+      if (trimmed.length === 0 || trimmed.length > MAX_TASTE_TEXT_LENGTH) {
+        return {
+          ok: false,
+          error: `Each entry in 'tasteProfile.preferredDrinks' must be 1..${MAX_TASTE_TEXT_LENGTH} chars.`
+        };
+      }
+      drinks.push(trimmed);
+    }
+    sanitized.preferredDrinks = drinks;
+  }
+
+  if (rawProfile.sweetnessLevel !== undefined) {
+    if (
+      typeof rawProfile.sweetnessLevel !== "number" ||
+      !Number.isFinite(rawProfile.sweetnessLevel) ||
+      rawProfile.sweetnessLevel < 0 ||
+      rawProfile.sweetnessLevel > 100
+    ) {
+      return { ok: false, error: "Field 'tasteProfile.sweetnessLevel' must be a number between 0 and 100." };
+    }
+    sanitized.sweetnessLevel = rawProfile.sweetnessLevel;
+  }
+
+  if (rawProfile.maxBudgetIdr !== undefined) {
+    if (
+      typeof rawProfile.maxBudgetIdr !== "number" ||
+      !Number.isFinite(rawProfile.maxBudgetIdr) ||
+      rawProfile.maxBudgetIdr < 0 ||
+      rawProfile.maxBudgetIdr > 1_000_000
+    ) {
+      return { ok: false, error: "Field 'tasteProfile.maxBudgetIdr' must be a number between 0 and 1000000." };
+    }
+    sanitized.maxBudgetIdr = rawProfile.maxBudgetIdr;
+  }
+
+  if (rawProfile.vibePreference !== undefined) {
+    if (typeof rawProfile.vibePreference !== "string") {
+      return { ok: false, error: "Field 'tasteProfile.vibePreference' must be a string." };
+    }
+    const trimmed = rawProfile.vibePreference.trim();
+    if (trimmed.length > MAX_TASTE_TEXT_LENGTH) {
+      return {
+        ok: false,
+        error: `Field 'tasteProfile.vibePreference' exceeds max length of ${MAX_TASTE_TEXT_LENGTH} characters.`
+      };
+    }
+    sanitized.vibePreference = trimmed;
+  }
+
+  return { ok: true, value: sanitized };
+}
+
 export function validateBaristaPayload(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { ok: false, error: "Request body must be a JSON object." };
+  }
+
+  const serializedBytes = Buffer.byteLength(JSON.stringify(body), "utf8");
+  if (serializedBytes > MAX_BODY_BYTES) {
+    return { ok: false, error: `Request body exceeds max size of ${MAX_BODY_BYTES} bytes.` };
   }
 
   if (typeof body.prompt !== "string") {
@@ -89,33 +270,16 @@ export function validateBaristaPayload(body) {
     };
   }
 
-  let tasteProfile = null;
-  if (body.tasteProfile !== undefined && body.tasteProfile !== null) {
-    if (typeof body.tasteProfile !== "object" || Array.isArray(body.tasteProfile)) {
-      return { ok: false, error: "Field 'tasteProfile' must be an object when provided." };
-    }
-    tasteProfile = body.tasteProfile;
-  }
-
-  let cafeCatalog = [];
-  if (body.cafeCatalog !== undefined && body.cafeCatalog !== null) {
-    if (!Array.isArray(body.cafeCatalog) || body.cafeCatalog.length > 50) {
-      return { ok: false, error: "Field 'cafeCatalog' must be an array of at most 50 cafes." };
-    }
-    for (const item of body.cafeCatalog) {
-      if (!item || typeof item !== "object" || typeof item.id !== "string" || typeof item.name !== "string") {
-        return { ok: false, error: "Each cafeCatalog entry must include string 'id' and 'name'." };
-      }
-    }
-    cafeCatalog = body.cafeCatalog;
+  const tasteResult = validateTasteProfile(body.tasteProfile);
+  if (!tasteResult.ok) {
+    return tasteResult;
   }
 
   return {
     ok: true,
     value: {
       prompt: trimmedPrompt,
-      tasteProfile,
-      cafeCatalog
+      tasteProfile: tasteResult.value
     }
   };
 }
@@ -123,6 +287,10 @@ export function validateBaristaPayload(body) {
 export function validateReportPayload(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     return { ok: false, error: "Request body must be a JSON object." };
+  }
+  const serializedBytes = Buffer.byteLength(JSON.stringify(body), "utf8");
+  if (serializedBytes > MAX_BODY_BYTES) {
+    return { ok: false, error: `Request body exceeds max size of ${MAX_BODY_BYTES} bytes.` };
   }
   if (typeof body.messageId !== "string" || body.messageId.trim().length === 0 || body.messageId.length > 128) {
     return { ok: false, error: "Field 'messageId' must be a non-empty string (<= 128 chars)." };
@@ -147,28 +315,39 @@ export function validateReportPayload(body) {
   };
 }
 
-export function verifyAppIntegrity(headers = {}, env = process.env) {
-  if (env.ENFORCE_APP_INTEGRITY !== "true") {
-    return { ok: true, mode: "bypassed" };
+export async function verifyFirebaseAuth(
+  headers = {},
+  env = process.env,
+  { jwks = defaultFirebaseJwks } = {}
+) {
+  const projectId = typeof env.FIREBASE_PROJECT_ID === "string" ? env.FIREBASE_PROJECT_ID.trim() : "";
+  if (!projectId) {
+    return { ok: false, error: "Authentication service is not configured." };
   }
 
-  const rawHeader = headers["x-app-integrity-token"] ?? headers["X-App-Integrity-Token"];
-  if (typeof rawHeader !== "string" || rawHeader.trim().length < 16) {
-    return { ok: false, error: "Missing or invalid X-App-Integrity-Token." };
+  const rawAuth = headers.authorization ?? headers.Authorization;
+  if (typeof rawAuth !== "string" || !rawAuth.startsWith("Bearer ")) {
+    return { ok: false, error: "Missing or invalid Authorization Bearer token." };
   }
 
-  const token = rawHeader.trim();
-  const sharedSecret = env.APP_INTEGRITY_SHARED_SECRET;
-  if (typeof sharedSecret === "string" && sharedSecret.length > 0) {
-    const a = Buffer.from(token, "utf8");
-    const b = Buffer.from(sharedSecret, "utf8");
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      return { ok: false, error: "App integrity verification failed." };
+  const token = rawAuth.slice("Bearer ".length).trim();
+  if (token.length === 0) {
+    return { ok: false, error: "Missing or invalid Authorization Bearer token." };
+  }
+
+  try {
+    const { payload } = await jwtVerify(token, jwks, {
+      algorithms: ["RS256"],
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId
+    });
+    if (typeof payload.sub !== "string" || payload.sub.trim().length === 0) {
+      return { ok: false, error: "Invalid Firebase ID token subject." };
     }
+    return { ok: true, uid: payload.sub.trim() };
+  } catch {
+    return { ok: false, error: "Invalid or expired Firebase ID token." };
   }
-
-  // Production hook: plug Google Play Integrity API server-side token decryption here.
-  return { ok: true, mode: "enforced" };
 }
 
 export function checkSafetyModeration(text) {
@@ -178,6 +357,23 @@ export function checkSafetyModeration(text) {
   for (const pattern of BLOCKED_PATTERNS) {
     if (pattern.test(text)) {
       return { safe: false, reason: "Content violates safety moderation policy." };
+    }
+  }
+  return { safe: true };
+}
+
+export function checkBaristaInputSafety({ prompt, tasteProfile }) {
+  const texts = [prompt];
+  if (tasteProfile?.vibePreference) {
+    texts.push(tasteProfile.vibePreference);
+  }
+  if (Array.isArray(tasteProfile?.preferredDrinks)) {
+    texts.push(...tasteProfile.preferredDrinks);
+  }
+  for (const text of texts) {
+    const check = checkSafetyModeration(text);
+    if (!check.safe) {
+      return check;
     }
   }
   return { safe: true };

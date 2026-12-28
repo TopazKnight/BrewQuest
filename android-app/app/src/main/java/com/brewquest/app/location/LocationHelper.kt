@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -34,11 +35,16 @@ class LocationHelper(private val context: Context) {
         if (!hasForegroundLocationPermission()) return null
 
         val current = suspendCancellableCoroutine { cont ->
-            fusedClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
+            val cts = CancellationTokenSource()
+            cont.invokeOnCancellation { cts.cancel() }
+            fusedClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, cts.token)
                 .addOnSuccessListener { loc ->
                     if (cont.isActive) cont.resume(loc)
                 }
                 .addOnFailureListener {
+                    if (cont.isActive) cont.resume(null)
+                }
+                .addOnCanceledListener {
                     if (cont.isActive) cont.resume(null)
                 }
         }
@@ -50,6 +56,9 @@ class LocationHelper(private val context: Context) {
                     if (cont.isActive) cont.resume(loc)
                 }
                 .addOnFailureListener {
+                    if (cont.isActive) cont.resume(null)
+                }
+                .addOnCanceledListener {
                     if (cont.isActive) cont.resume(null)
                 }
         }

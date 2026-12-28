@@ -10,7 +10,9 @@ import com.brewquest.app.data.model.Cafe
 import com.brewquest.app.data.model.PassportStamp
 import com.brewquest.app.location.DistanceCalculator
 import com.brewquest.app.location.StampUnlockRule
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class CafeDetailViewModel(app: BrewQuestApp) : ViewModel() {
 
@@ -24,7 +26,11 @@ class CafeDetailViewModel(app: BrewQuestApp) : ViewModel() {
     val stamp: LiveData<PassportStamp?> = _stamp
 
     fun loadCafeState(cafe: Cafe) {
-        _stamp.value = repository.loadStamps().firstOrNull { it.cafeId == cafe.id }
+        viewModelScope.launch {
+            _stamp.value = withContext(Dispatchers.IO) {
+                repository.loadStamps().firstOrNull { it.cafeId == cafe.id }
+            }
+        }
         refreshDistance(cafe)
     }
 
@@ -55,7 +61,11 @@ class CafeDetailViewModel(app: BrewQuestApp) : ViewModel() {
     }
 
     fun unlockStamp(cafe: Cafe, note: String) {
-        val updated = repository.unlockStamp(cafe, note)
-        _stamp.value = updated.firstOrNull { it.cafeId == cafe.id }
+        viewModelScope.launch {
+            val updated = withContext(Dispatchers.IO) {
+                repository.unlockStamp(cafe, note)
+            }
+            _stamp.value = updated.firstOrNull { it.cafeId == cafe.id }
+        }
     }
 }

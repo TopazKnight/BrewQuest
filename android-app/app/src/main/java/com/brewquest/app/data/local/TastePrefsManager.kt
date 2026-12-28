@@ -8,10 +8,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class TastePrefsManager(context: Context) {
+class TastePrefsManager internal constructor(private val prefs: SharedPreferences) {
 
-    private val prefs: SharedPreferences =
+    constructor(context: Context) : this(
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    )
 
     fun hasCompletedQuiz(): Boolean = prefs.getBoolean(KEY_QUIZ_COMPLETED, false)
 
@@ -36,13 +37,21 @@ class TastePrefsManager(context: Context) {
         )
     }
 
-    fun getStreakDays(): Int = prefs.getInt(KEY_STREAK_DAYS, 0)
+    fun getStreakDays(nowMillis: Long = System.currentTimeMillis()): Int {
+        val stored = prefs.getInt(KEY_STREAK_DAYS, 0)
+        if (stored <= 0) return 0
+        val lastDate = prefs.getString(KEY_LAST_CHECKIN_DATE, null) ?: return 0
+        val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val today = formatter.format(Date(nowMillis))
+        val yesterday = formatter.format(Date(nowMillis - ONE_DAY_MILLIS))
+        return if (lastDate == today || lastDate == yesterday) stored else 0
+    }
 
     fun recordCheckInToday(nowMillis: Long = System.currentTimeMillis()): Int {
         val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
         val today = formatter.format(Date(nowMillis))
         val lastDate = prefs.getString(KEY_LAST_CHECKIN_DATE, null)
-        val currentStreak = getStreakDays()
+        val currentStreak = getStreakDays(nowMillis)
 
         val updatedStreak = when {
             lastDate == today -> maxOf(1, currentStreak)

@@ -7,7 +7,10 @@ import androidx.lifecycle.viewModelScope
 import com.brewquest.app.BrewQuestApp
 import com.brewquest.app.data.model.Cafe
 import com.brewquest.app.location.DistanceCalculator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class CafeListItem(
     val cafe: Cafe,
@@ -28,6 +31,7 @@ class ExploreViewModel(app: BrewQuestApp) : ViewModel() {
 
     private var currentFilter: String = "All"
     private var lastLatLon: Pair<Double, Double>? = null
+    private var publishJob: Job? = null
 
     init {
         refresh()
@@ -55,32 +59,39 @@ class ExploreViewModel(app: BrewQuestApp) : ViewModel() {
     }
 
     private fun publishFilteredList() {
-        val allCafes = repository.getAllCafes()
-        val filtered = when (currentFilter) {
-            "All" -> allCafes
-            "Budget" -> allCafes.filter { it.priceTier == 1 }
-            else -> allCafes.filter { cafe ->
-                cafe.vibeTags.any { it.equals(currentFilter, ignoreCase = true) }
-            }
-        }
-
-        val stampedIds = repository.loadStamps().map { it.cafeId }.toSet()
+        val filter = currentFilter
         val coords = lastLatLon
-        val mapped = filtered.map { cafe ->
-            val distance = coords?.let { (lat, lon) ->
-                DistanceCalculator.haversineMeters(lat, lon, cafe.latitude, cafe.longitude)
-            }
-            CafeListItem(
-                cafe = cafe,
-                distanceMeters = distance,
-                isStamped = cafe.id in stampedIds
-            )
-        }
+        publishJob?.cancel()
+        publishJob = viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val allCafes = repository.getAllCafes()
+                val filtered = when (filter) {
+                    "All" -> allCafes
+                    "Budget" -> allCafes.filter { it.priceTier == 1 }
+                    else -> allCafes.filter { cafe ->
+                        cafe.vibeTags.any { it.equals(filter, ignoreCase = true) }
+                    }
+                }
 
-        _items.value = if (coords != null) {
-            mapped.sortedBy { it.distanceMeters ?: Double.MAX_VALUE }
-        } else {
-            mapped.sortedByDescending { it.cafe.wfcRating }
+                val stampedIds = repository.loadStamps().map { it.cafeId }.toSet()
+                val mapped = filtered.map { cafe ->
+                    val distance = coords?.let { (lat, lon) ->
+                        DistanceCalculator.haversineMeters(lat, lon, cafe.latitude, cafe.longitude)
+                    }
+                    CafeListItem(
+                        cafe = cafe,
+                        distanceMeters = distance,
+                        isStamped = cafe.id in stampedIds
+                    )
+                }
+
+                if (coords != null) {
+                    mapped.sortedBy { it.distanceMeters ?: Double.MAX_VALUE }
+                } else {
+                    mapped.sortedByDescending { it.cafe.wfcRating }
+                }
+            }
+            _items.value = result
         }
     }
 }

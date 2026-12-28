@@ -1,20 +1,30 @@
+import fs from "node:fs";
 import { callGeminiBarista } from "../lib/gemini.js";
 import {
+  MAX_BODY_BYTES,
   SlidingWindowRateLimiter,
+  checkBaristaInputSafety,
   checkSafetyModeration,
   extractClientIp,
   parseStrictBaristaJson,
   validateBaristaPayload,
-  verifyAppIntegrity
+  verifyFirebaseAuth
 } from "../lib/guardrails.js";
+
+const SERVER_CAFE_CATALOG = Object.freeze(
+  JSON.parse(fs.readFileSync(new URL("../lib/cafes.json", import.meta.url), "utf8"))
+);
+const SERVER_CAFE_IDS = new Set(SERVER_CAFE_CATALOG.map((c) => c.id));
 
 const defaultLimiter = new SlidingWindowRateLimiter({
   maxRequests: Number(process.env.RATE_LIMIT_MAX_REQUESTS || 15),
-  windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000)
+  windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000),
+  keyPrefix: "bq:rl:barista:"
 });
 
 export function createBaristaHandler({
   rateLimiter = defaultLimiter,
+  verifyAuthImpl = verifyFirebaseAuth,
   callGeminiImpl = callGeminiBarista,
   env = process.env
 } = {}) {
@@ -25,7 +35,7 @@ export function createBaristaHandler({
     }
 
     const clientIp = extractClientIp(req);
-    const rate = rateLimiter.check(clientIp);
+    const rate = await rateLimiter.check(clientIp);
     if (!rate.allowed) {
       res.setHeader("Retry-After", String(rate.retryAfterSec));
       return res.status(429).json({
@@ -34,9 +44,14 @@ export function createBaristaHandler({
       });
     }
 
-    const integrity = verifyAppIntegrity(req.headers, env);
-    if (!integrity.ok) {
-      return res.status(403).json({ error: integrity.error });
+    const auth = await verifyAuthImpl(req.headers, env);
+    if (!auth.ok) {
+      return res.status(401).json({ error: auth.error });
+    }
+
+    const contentLength = Number(req.headers?.["content-length"] ?? 0);
+    if (Number.isFinite(contentLength) && contentLength > MAX_BODY_BYTES) {
+      return res.status(413).json({ error: `Request body exceeds max size of ${MAX_BODY_BYTES} bytes.` });
     }
 
     const parsed = validateBaristaPayload(req.body);
@@ -44,7 +59,7 @@ export function createBaristaHandler({
       return res.status(400).json({ error: parsed.error });
     }
 
-    const inputModeration = checkSafetyModeration(parsed.value.prompt);
+    const inputModeration = checkBaristaInputSafety(parsed.value);
     if (!inputModeration.safe) {
       return res.status(422).json({ error: inputModeration.reason });
     }
@@ -58,13 +73,12 @@ export function createBaristaHandler({
       const rawText = await callGeminiImpl({
         prompt: parsed.value.prompt,
         tasteProfile: parsed.value.tasteProfile,
-        cafeCatalog: parsed.value.cafeCatalog,
+        cafeCatalog: SERVER_CAFE_CATALOG,
         apiKey,
         model: env.GEMINI_MODEL || "gemini-3.5-flash-lite"
       });
 
-      const allowedIds = new Set(parsed.value.cafeCatalog.map((c) => c.id));
-      const strictResult = parseStrictBaristaJson(rawText, allowedIds);
+      const strictResult = parseStrictBaristaJson(rawText, SERVER_CAFE_IDS);
 
       const outputModeration = checkSafetyModeration(`${strictResult.reply} ${strictResult.recommendedDrink}`);
       if (!outputModeration.safe) {

@@ -89,6 +89,13 @@ class ExploreFragment : Fragment() {
         viewModel.refresh()
     }
 
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) {
+            viewModel.refresh()
+        }
+    }
+
     private fun requestForegroundLocation() {
         locationPermissionLauncher.launch(
             arrayOf(

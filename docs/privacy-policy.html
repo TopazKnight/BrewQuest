@@ -73,20 +73,29 @@
 <body>
   <header>
     <h1>BrewQuest Privacy Policy</h1>
-    <p>Effective Date: December 14, 2026</p>
+    <p>Effective Date: December 28, 2026</p>
   </header>
 
   <main>
     <section>
       <h2>1. Overview</h2>
       <p>
-        BrewQuest is a cafe and matcha passport app designed with privacy-first, on-device defaults.
-        You do not need to create an account or provide your name, email address, or phone number to use BrewQuest.
+        BrewQuest is a cafe and matcha passport app with privacy-first, on-device storage for your cafe stamps and taste preferences.
+        Signing in with a Google account via Firebase Authentication is required to access the app and authorize AI Barista requests.
       </p>
     </section>
 
     <section>
-      <h2>2. Foreground Location Data</h2>
+      <h2>2. Google Sign-In &amp; Firebase Authentication</h2>
+      <ul>
+        <li><strong>Account data collected:</strong> When you sign in with Google, Firebase Authentication receives your Google account email address, display name, and a unique Firebase User ID (UID).</li>
+        <li><strong>Purpose:</strong> Account identity is used solely to authenticate your session and authorize requests to the BrewQuest AI Barista proxy via short-lived Firebase ID tokens.</li>
+        <li><strong>Third-party processor:</strong> Authentication is handled by Google Firebase Authentication in accordance with Google's privacy terms. BrewQuest does not sell or share your email or UID with advertisers.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Foreground Location Data</h2>
       <ul>
         <li><strong>Permissions requested:</strong> <code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code> only while the app is open in the foreground.</li>
         <li><strong>No background tracking:</strong> BrewQuest never requests or accesses background location.</li>
@@ -96,34 +105,43 @@
     </section>
 
     <section>
-      <h2>3. Local On-Device Storage</h2>
+      <h2>4. Local On-Device Storage</h2>
       <ul>
         <li><strong>Preferences:</strong> Your taste quiz answers, streak count, and onboarding state are stored locally in Android <code>SharedPreferences</code>.</li>
         <li><strong>Passport Stamps &amp; Logs:</strong> Unlocked cafe stamps and exported <code>.txt</code> visit logs are stored inside your app's private <code>filesDir</code> storage.</li>
-        <li><strong>User Control:</strong> You can delete all locally stored preferences, stamps, and visit logs at any time using the <strong>Clear Local Data</strong> button in the Passport &rarr; About &amp; Privacy section.</li>
+        <li><strong>User Control:</strong> All locally stored preferences, stamps, and visit logs are cleared automatically when you tap <strong>Logout</strong>, or at any time using the <strong>Clear Local Data</strong> button in Passport &rarr; About &amp; Privacy.</li>
       </ul>
     </section>
 
     <section>
-      <h2>4. AI Barista &amp; Third-Party LLM Processing</h2>
+      <h2>5. AI Barista &amp; Third-Party LLM Processing</h2>
       <ul>
-        <li><strong>Ephemeral processing:</strong> When you send a prompt to the AI Barista, your prompt text and anonymized taste preferences (e.g., preferred drink type, sweetness level, budget tier) are sent to BrewQuest's serverless proxy and forwarded to a third-party LLM API (Google Gemini API) solely to generate a recommendation.</li>
-        <li><strong>No account identifiers:</strong> BrewQuest does not attach user IDs, device IDs, or GPS coordinates to AI Barista requests, and does not persist chat transcripts on its proxy server.</li>
+        <li><strong>Ephemeral processing:</strong> When you send a prompt to the AI Barista, your prompt text and taste preferences (e.g., preferred drink type, sweetness level, budget tier) are sent to BrewQuest's serverless proxy and forwarded to a third-party LLM API (Google Gemini API) solely to generate a recommendation.</li>
+        <li><strong>Authorization without chat persistence:</strong> Your Firebase ID token is verified by the BrewQuest proxy to prevent unauthorized abuse, but BrewQuest does not forward your email, UID, or GPS coordinates to Gemini and does not store chat transcripts on its proxy server.</li>
         <li><strong>AI Moderation &amp; Flagging:</strong> If you tap the Report/Flag button on an AI suggestion, BrewQuest sends only an anonymized payload (<code>messageId</code>, selected <code>reason</code>, and <code>timestamp</code>) to help monitor output quality and safety.</li>
       </ul>
     </section>
 
     <section>
-      <h2>5. Children's Privacy</h2>
+      <h2>6. Account &amp; Data Deletion</h2>
+      <ul>
+        <li><strong>Delete local app data (in-app):</strong> Tap <strong>Logout</strong> in the top bar or <strong>Clear Local Data</strong> under Passport &rarr; About &amp; Privacy to permanently erase your local taste profile, streak, passport stamps, and visit logs from your device.</li>
+        <li><strong>Revoke Google Sign-In access:</strong> Visit your Google Account security settings (<em>Third-party apps &amp; services</em>) to revoke BrewQuest's access at any time.</li>
+        <li><strong>Delete Firebase account record:</strong> To permanently delete your Firebase Authentication account record (email and UID), submit a deletion request via <a href="https://github.com/TopazKnight/BrewQuest/issues">github.com/TopazKnight/BrewQuest/issues</a> (include the email address used to sign in). Account records are deleted within 7 days; no passport stamps or chat logs are stored server-side.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>7. Children's Privacy</h2>
       <p>
         BrewQuest is not directed to children under 13 and does not knowingly collect personal information from children.
       </p>
     </section>
 
     <section>
-      <h2>6. Contact</h2>
+      <h2>8. Contact</h2>
       <p class="meta">
-        For privacy questions or data inquiries, contact the BrewQuest maintainer via the project repository support channel.
+        For privacy questions or data deletion inquiries, contact the BrewQuest maintainer at <a href="https://github.com/TopazKnight/BrewQuest/issues">github.com/TopazKnight/BrewQuest/issues</a>.
       </p>
     </section>
   </main>

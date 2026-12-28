@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class PassportFileStoreTest {
 
@@ -64,5 +65,29 @@ class PassportFileStoreTest {
         store.clearAll()
         assertFalse(store.isUnlocked("bdg-dago-pine"))
         assertFalse(logFile.exists())
+    }
+
+    @Test
+    fun atomicLoadRecoversFromBackupFileAfterInterruptedWrite() {
+        val store = PassportFileStore(tempFolder.root)
+        store.saveStamp(
+            PassportStamp(
+                cafeId = "jkt-senopati-matcha",
+                cafeName = "Uji & Co. Senopati",
+                unlockedAtMillis = 1_765_700_000_000L,
+                tastingNote = "Saved before simulated crash"
+            )
+        )
+
+        // Simulate crash mid-AtomicFile write: backup holds last good state, base file is truncated
+        val baseFile = File(tempFolder.root, "passport_stamps.json")
+        val backupFile = File(tempFolder.root, "passport_stamps.json.bak")
+        baseFile.copyTo(backupFile, overwrite = true)
+        baseFile.writeText("{truncated", Charsets.UTF_8)
+
+        val recovered = store.loadStamps()
+        assertEquals(1, recovered.size)
+        assertEquals("jkt-senopati-matcha", recovered.first().cafeId)
+        assertEquals("Saved before simulated crash", recovered.first().tastingNote)
     }
 }

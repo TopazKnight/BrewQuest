@@ -1,0 +1,98 @@
+[
+  {
+    "id": "jkt-senopati-matcha",
+    "name": "Uji & Co. Senopati",
+    "city": "Jakarta Selatan",
+    "vibeTags": ["Matcha", "Quiet WFC", "Minimalist"],
+    "priceTier": 2,
+    "signaturePairing": "Ceremonial Oat Matcha + Yuzu Financier"
+  },
+  {
+    "id": "jkt-menteng-roastery",
+    "name": "Kopi Aksara Menteng",
+    "city": "Jakarta Pusat",
+    "vibeTags": ["Coffee", "Quiet WFC", "Heritage"],
+    "priceTier": 2,
+    "signaturePairing": "Gayo Manual Brew V60 + Cardamom Croissant"
+  },
+  {
+    "id": "jkt-kemang-courtyard",
+    "name": "Taman Hojicha Kemang",
+    "city": "Jakarta Selatan",
+    "vibeTags": ["Matcha", "Garden", "Social"],
+    "priceTier": 2,
+    "signaturePairing": "Roasted Hojicha Latte + Black Sesame Mochi"
+  },
+  {
+    "id": "jkt-pik-coastal",
+    "name": "Serambi Brew PIK",
+    "city": "Jakarta Utara",
+    "vibeTags": ["Coffee", "Matcha", "Aesthetic"],
+    "priceTier": 3,
+    "signaturePairing": "Dirty Matcha Espresso + Almond Kouign-Amann"
+  },
+  {
+    "id": "bdg-dago-pine",
+    "name": "Rimbu Tea & Roastery",
+    "city": "Bandung",
+    "vibeTags": ["Matcha", "Quiet WFC", "Garden"],
+    "priceTier": 1,
+    "signaturePairing": "Hot Usucha Matcha + Steamed Cassava Cake"
+  },
+  {
+    "id": "bdg-braga-slowbar",
+    "name": "Seduh Braga Slow Bar",
+    "city": "Bandung",
+    "vibeTags": ["Coffee", "Heritage", "Slow Bar"],
+    "priceTier": 1,
+    "signaturePairing": "Java Preanger Aeropress + Cinnamon Roll"
+  },
+  {
+    "id": "bdg-ciumbuleuit-studio",
+    "name": "Kala Sore Matcha Studio",
+    "city": "Bandung",
+    "vibeTags": ["Matcha", "Aesthetic", "Quiet WFC"],
+    "priceTier": 2,
+    "signaturePairing": "Iced Strawberry Cloud Matcha + Butter Scone"
+  },
+  {
+    "id": "jog-kotabaru-library",
+    "name": "Pustaka Kopi Kotabaru",
+    "city": "Yogyakarta",
+    "vibeTags": ["Coffee", "Quiet WFC", "Budget"],
+    "priceTier": 1,
+    "signaturePairing": "Es Kopi Susu Gula Aren + Banana Bread"
+  },
+  {
+    "id": "jog-prawirotaman-tea",
+    "name": "Loka Matcha & Clay",
+    "city": "Yogyakarta",
+    "vibeTags": ["Matcha", "Garden", "Slow Bar"],
+    "priceTier": 1,
+    "signaturePairing": "Coconut Water Matcha + Pandan Chiffon"
+  },
+  {
+    "id": "dps-canggu-sun",
+    "name": "Breeze & Whisk Canggu",
+    "city": "Bali",
+    "vibeTags": ["Matcha", "Aesthetic", "Social"],
+    "priceTier": 3,
+    "signaturePairing": "Iced Vanilla Bean Matcha + Chia Pudding"
+  },
+  {
+    "id": "dps-ubud-canopy",
+    "name": "Canopy Roast Ubud",
+    "city": "Bali",
+    "vibeTags": ["Coffee", "Quiet WFC", "Garden"],
+    "priceTier": 2,
+    "signaturePairing": "Kintamani Cold Brew + Coconut Tart"
+  },
+  {
+    "id": "sby-tunjungan-roast",
+    "name": "Ruang Seduh Tunjungan",
+    "city": "Surabaya",
+    "vibeTags": ["Coffee", "Matcha", "Quiet WFC"],
+    "priceTier": 2,
+    "signaturePairing": "Genmaicha Espresso Tonic + Cheese Toast"
+  }
+]

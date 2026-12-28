@@ -14,7 +14,9 @@ import com.brewquest.app.ui.explore.ExploreFragment
 import com.brewquest.app.ui.passport.PassportFragment
 import com.brewquest.app.ui.quiz.TasteQuizActivity
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
@@ -32,11 +34,18 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.toolbar.menu.add("Logout").apply {
             setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_ALWAYS)
-            setOnMenuItemClickListener {
+            setOnMenuItemClickListener { menuItem ->
+                if (!menuItem.isEnabled) return@setOnMenuItemClickListener true
+                menuItem.isEnabled = false
                 com.google.firebase.auth.FirebaseAuth.getInstance().signOut()
                 lifecycleScope.launch {
-                    androidx.credentials.CredentialManager.create(this@MainActivity)
-                        .clearCredentialState(androidx.credentials.ClearCredentialStateRequest())
+                    withContext(Dispatchers.IO) {
+                        (application as BrewQuestApp).repository.clearAllLocalData()
+                    }
+                    runCatching {
+                        androidx.credentials.CredentialManager.create(this@MainActivity)
+                            .clearCredentialState(androidx.credentials.ClearCredentialStateRequest())
+                    }
                     startActivity(Intent(this@MainActivity, com.brewquest.app.ui.login.LoginActivity::class.java))
                     finish()
                 }
@@ -62,14 +71,25 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        binding.toolbar.setTitle(titleResForTab(binding.bottomNav.selectedItemId))
+    }
+
+    private fun titleResForTab(itemId: Int): Int = when (itemId) {
+        R.id.nav_barista -> R.string.barista_title
+        R.id.nav_passport -> R.string.passport_title
+        else -> R.string.explore_title
+    }
+
     private fun switchTab(itemId: Int) {
-        val (tag, titleRes, fragmentFactory) = when (itemId) {
-            R.id.nav_barista -> Triple("barista", R.string.barista_title) { AiBaristaFragment() }
-            R.id.nav_passport -> Triple("passport", R.string.passport_title) { PassportFragment() }
-            else -> Triple("explore", R.string.explore_title) { ExploreFragment() }
+        val (tag, fragmentFactory) = when (itemId) {
+            R.id.nav_barista -> "barista" to { AiBaristaFragment() }
+            R.id.nav_passport -> "passport" to { PassportFragment() }
+            else -> "explore" to { ExploreFragment() }
         }
 
-        binding.toolbar.setTitle(titleRes)
+        binding.toolbar.setTitle(titleResForTab(itemId))
         val existing = supportFragmentManager.findFragmentByTag(tag)
         val tx = supportFragmentManager.beginTransaction()
         supportFragmentManager.fragments.forEach { current ->

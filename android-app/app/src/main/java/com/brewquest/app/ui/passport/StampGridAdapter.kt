@@ -18,6 +18,8 @@ class StampGridAdapter(
     private val onStampClick: (Cafe) -> Unit
 ) : ListAdapter<StampGridItem, StampGridAdapter.StampViewHolder>(DIFF) {
 
+    private val dateFmt = SimpleDateFormat("MMM dd, yyyy", Locale.US)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): StampViewHolder {
         val binding = ItemStampBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return StampViewHolder(binding)
@@ -47,7 +49,6 @@ class StampGridAdapter(
 
             val unlockedStamp = item.stamp
             if (unlockedStamp != null) {
-                val dateFmt = SimpleDateFormat("MMM dd, yyyy", Locale.US)
                 binding.tvStampMeta.text = dateFmt.format(Date(unlockedStamp.unlockedAtMillis))
                 binding.tvStampNote.isVisible = unlockedStamp.tastingNote.isNotBlank()
                 binding.tvStampNote.text = unlockedStamp.tastingNote

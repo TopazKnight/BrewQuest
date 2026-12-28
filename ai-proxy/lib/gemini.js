@@ -1,4 +1,5 @@
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const DEFAULT_TIMEOUT_MS = 8_000;
 
 export async function callGeminiBarista({
   prompt,
@@ -6,6 +7,7 @@ export async function callGeminiBarista({
   cafeCatalog = [],
   apiKey,
   model = DEFAULT_MODEL,
+  timeoutMs = DEFAULT_TIMEOUT_MS,
   fetchImpl = fetch
 }) {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -13,6 +15,7 @@ export async function callGeminiBarista({
   const systemInstruction = [
     "You are BrewQuest AI Barista, a friendly Indonesian specialty coffee & matcha guide.",
     "Always reply ONLY with valid JSON matching the schema: { reply, recommendedDrink, matchedCafeIds }.",
+    "Always prioritize userPrompt (including Indonesian terms like 'kopi' = coffee and 'teh' = tea) over tasteProfile when they conflict; only use tasteProfile for preferences not specified in userPrompt or as a tie-breaker.",
     "Keep 'reply' concise (2-4 sentences), helpful, and grounded ONLY in the provided cafeCatalog.",
     "Set 'matchedCafeIds' to 1-3 exact 'id' strings from cafeCatalog that best match the user's request."
   ].join(" ");
@@ -25,6 +28,7 @@ export async function callGeminiBarista({
 
   const response = await fetchImpl(endpoint, {
     method: "POST",
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       "Content-Type": "application/json",
       "x-goog-api-key": apiKey

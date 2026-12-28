@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.brewquest.app.BrewQuestApp
 import com.brewquest.app.BuildConfig
@@ -19,6 +20,7 @@ import com.brewquest.app.ui.detail.CafeDetailActivity
 import com.brewquest.app.ui.quiz.TasteQuizActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 
 class PassportFragment : Fragment() {
 
@@ -69,8 +71,12 @@ class PassportFragment : Fragment() {
         }
 
         binding.btnExportLog.setOnClickListener {
-            val file = viewModel.exportVisitLogTxt()
-            Snackbar.make(binding.root, "Saved visit log to ${file.name}", Snackbar.LENGTH_LONG).show()
+            viewLifecycleOwner.lifecycleScope.launch {
+                val file = viewModel.exportVisitLogTxt()
+                _binding?.let { currentBinding ->
+                    Snackbar.make(currentBinding.root, "Saved visit log to ${file.name}", Snackbar.LENGTH_LONG).show()
+                }
+            }
         }
 
         binding.btnPrivacyPolicy.setOnClickListener {

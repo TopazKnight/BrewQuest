@@ -3,10 +3,15 @@ package com.brewquest.app.ui.passport
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.brewquest.app.BrewQuestApp
 import com.brewquest.app.data.model.Cafe
 import com.brewquest.app.data.model.PassportStamp
 import com.brewquest.app.data.model.TasteProfile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 data class StampGridItem(
@@ -34,24 +39,33 @@ class PassportViewModel(app: BrewQuestApp) : ViewModel() {
     private val _summary = MutableLiveData<PassportSummary>()
     val summary: LiveData<PassportSummary> = _summary
 
+    private var refreshJob: Job? = null
+
     init {
         refresh()
     }
 
     fun refresh() {
-        val cafes = repository.getAllCafes()
-        val unlockedMap = repository.loadStamps().associateBy { it.cafeId }
-        val gridItems = cafes.map { cafe ->
-            StampGridItem(cafe = cafe, stamp = unlockedMap[cafe.id])
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
+            val (gridItems, summary) = withContext(Dispatchers.IO) {
+                val cafes = repository.getAllCafes()
+                val unlockedMap = repository.loadStamps().associateBy { it.cafeId }
+                val items = cafes.map { cafe ->
+                    StampGridItem(cafe = cafe, stamp = unlockedMap[cafe.id])
+                }
+                val passportSummary = PassportSummary(
+                    unlockedCount = unlockedMap.size,
+                    totalCount = cafes.size,
+                    streakDays = repository.getStreakDays(),
+                    tasteProfile = repository.getTasteProfile(),
+                    demoModeEnabled = repository.isDemoModeEnabled()
+                )
+                items to passportSummary
+            }
+            _stamps.value = gridItems
+            _summary.value = summary
         }
-        _stamps.value = gridItems
-        _summary.value = PassportSummary(
-            unlockedCount = unlockedMap.size,
-            totalCount = cafes.size,
-            streakDays = repository.getStreakDays(),
-            tasteProfile = repository.getTasteProfile(),
-            demoModeEnabled = repository.isDemoModeEnabled()
-        )
     }
 
     fun setDemoModeEnabled(enabled: Boolean) {
@@ -59,10 +73,16 @@ class PassportViewModel(app: BrewQuestApp) : ViewModel() {
         refresh()
     }
 
-    fun exportVisitLogTxt(): File = repository.exportVisitLogTxt()
+    suspend fun exportVisitLogTxt(): File = withContext(Dispatchers.IO) {
+        repository.exportVisitLogTxt()
+    }
 
     fun clearAllLocalData() {
-        repository.clearAllLocalData()
-        refresh()
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                repository.clearAllLocalData()
+            }
+            refresh()
+        }
     }
 }
